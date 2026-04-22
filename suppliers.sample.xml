@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Suppliers>
+  <Supplier>
+    <SupplierId>4721</SupplierId>
+    <Name>Norrsken Konsult AB</Name>
+    <Active>1</Active>
+    <Blocked>0</Blocked>
+    <OrganizationNumber>559123-4567</OrganizationNumber>
+    <Address>Storgatan 22</Address>
+    <ZipCode>11157</ZipCode>
+    <City>Goteborg</City>
+    <Country>Sverige</Country>
+    <Currency>SEK</Currency>
+    <Email>invoice@norrskenkonsult.se</Email>
+    <Phone>031-555000</Phone>
+    <Bankgiro>5312-9981</Bankgiro>
+    <Plusgiro>728193-4</Plusgiro>
+    <DaysUntilPayment>30</DaysUntilPayment>
+    <DebtAccount>2440</DebtAccount>
+    <PrelCostAccount>4000</PrelCostAccount>
+    <PrelDebtAccount>2441</PrelDebtAccount>
+    <Reference>OPERATIONS</Reference>
+    <Dimension1>200</Dimension1>
+  </Supplier>
+</Suppliers>

@@ -1,0 +1,935 @@
+Rillion One API
+Version 3
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 1/35
+Content
+Introduction .................................................................................................................................. 3
+Workflow ....................................................................................................................................... 3
+Without preliminary registration .............................................................................................. 3
+Error handling ............................................................................................................................ 4
+....................................................................................................................................................... 4
+API ................................................................................................................................................. 5
+General ...................................................................................................................................... 5
+Authentication .......................................................................................................................... 5
+Resources .................................................................................................................................. 5
+XML Specification .......................................................................................................................... 6
+General XML field formats ........................................................................................................ 6
+Dimension/Account ................................................................................................................... 7
+Currency .................................................................................................................................... 8
+Supplier ..................................................................................................................................... 9
+Invoice ..................................................................................................................................... 11
+Head .................................................................................................................................... 11
+Lines..................................................................................................................................... 12
+InvoiceReceipt ..................................................................................................................... 15
+Attachment ............................................................................................................................. 15
+Invoice-search ......................................................................................................................... 16
+Invoice-search (the request) ............................................................................................... 16
+Invoices (the response) ....................................................................................................... 16
+Head ........................................................................................................................................ 17
+Lines ........................................................................................................................................ 19
+InvoiceLineLink ........................................................................................................................ 21
+InvoiceLineLink .................................................................................................................... 21
+InvoiceLineLink - Lines ......................................................................................................... 21
+InvoicesToAttend .................................................................................................................... 22
+InvoicesToAttend ................................................................................................................ 22
+Users ........................................................................................................................................ 22
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 2/35
+Exporting dimensions to Rillion One ....................................................................................... 22
+Exporting currencies to Rillion One ......................................................................................... 23
+Exporting suppliers to Rillion One ........................................................................................... 24
+Importing invoices from Rillion One ....................................................................................... 25
+Preliminary registration ...................................................................................................... 25
+Definitive registration ............................................................................................................. 27
+Outgoing vat (omvänd byggmoms) ......................................................................................... 30
+Accrual ..................................................................................................................................... 31
+Sending invoice receipts to Rillion One ................................................................................... 32
+Importing invoice attachments from Rillion One .................................................................... 32
+Searching for invoices ............................................................................................................. 33
+InvoiceLineLink: Post account code updates .......................................................................... 34
+InvoicesToAttend .................................................................................................................... 35
+Users ........................................................................................................................................ 35
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 3/35
+Introduction
+Rillion One provides a simple REST-inspired API for integration with external systems. With this API, the consumer can PUT resources such as Suppliers and Accounts as well as GET invoices that are ready for booking in the external system. The data format used is XML.
+Workflow
+With preliminary registration
+Without preliminary registration
+Not all ERP systems support preliminary registration. For this reason, the flow can be altered in Rillion One as below. The flow can be set up differently within different organizations in Rillion One.
+To mark invoices as “paid” in Rillion One is not necessary, but doing so is encouraged because it adds value to the end user.
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 4/35
+Error handling
+All registrations are not successful. An invoice being definitive registered might brake some business logic rule for example. In these cases, a receipt containing the error should be returned by the ERP system. The end user can then alter the invoice and send another registration.
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 5/35
+API
+General
+The base URL to be used is one of the following: 1) <server>:<port>/api/v3/organizations/{organizationId}/ Where {organizationId} refers to the organization number under organization in Rillion One. 2) <server>:<port>/api/v3/reports/ See individual resource for the full URL. Also note that the path can be <server>:port/web-ccinvoicing/api.... if ROOT is not the war file name. All requests should be UTF-8 encoded.
+Authentication
+Every request to the server is verified for authentication using Http Basic Authentication. The credentials are provided by Rillion One. If authentication fails, 401 (Unauthorized) is returned.
+Resources Resource URL HTTP-Method Notes Account /accounts PUT
+Dimension1
+/dimension1s
+PUT
+Dimension2 /dimension2s PUT
+Dimension3
+/dimension3s
+PUT
+Dimension4 /dimension4s PUT
+Dimension5
+/dimension5s
+PUT
+Dimension6 /dimension6s PUT
+Dimension7
+/dimension7s
+PUT
+Dimension8 /dimension8s PUT
+Dimension9
+/dimension9s
+PUT
+Dimension10 /dimension10s PUT
+Currency
+/currencies
+PUT
+Supplier /suppliers PUT
+Invoice receipt
+/invoiceReceipts
+PUT
+Invoice /invoices GET
+Attachment
+/invoices/{invoiceId}/attachment
+GET
+InvoiceSearch /invoice-searches POST
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 6/35
+InvoiceLineLink
+/invoiceLineLink
+POST
+InvoicesToAttend /invoicesToAttend POST
+User
+/users/{userLogin}
+PUT
+Requires extra auth role activated in Rillion One UI
+Parameters Name Values Function Resources omitCdata "true" If true, the returned xml will not put values in CDATA sections. all
+regtype
+"prel"/"def"
+If specified, only invoices for the specific registration type will be returned.
+/invoices onlyIds “true” If true, only the tag InvoiceId will be present in invoice xml /invoices
+offset
+0 - ∞
+If specified sets the first invoice to return. Defaults to 0 if no value is given or If the value is negative.
+/invoice-search limit 0 - 100 Sets the number of invoices to receive in the response. Defaults to 100 if no value is given or if the value is less than 0 or greater than 100. /invoice-search
+XML Specification
+General XML field formats Type Format Comment Date yyyy-MM-dd
+Amount
+###0.00
+Two decimals, no spaces, dot as decimal symbol. Negated on credit invoices. Amount, precise ###0.000000 6 decimals, no spaces, dot as decimal symbol. Negated on credit invoices.
+boolean
+0 or 1
+0 = false, 1 = true String Maximum 250 characters
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 7/35
+Dimension/Account Name Type Description Mandatory Number String A organization-unique dimension code yes
+ExternalId
+String
+If provided, we use this field as “key” instead of Number. Useful if users can change the number of the dimension in the master data system.
+Name String yes
+Description
+String
+Specification String Connected to Specification on Invoice Lines
+PeriodicAccount
+boolean
+If true, this dimension is used for accrual
+Active boolean If not included in XML: -New dimensions will be marked as active=true. -On pre-existing dimensions (updates) this flag will not be updated.
+InvoiceApproval
+String
+Login of the user that should be suggested as approver when this dimension is applied to an invoice line (case sensitive!)
+VATPercentage Double VAT % of the dimension if any exist.
+Dimension1
+String
+The dimension number of suggested dimension1
+*yes if Dimension1-Req = 2 Dimension2 String see Dimension1 *
+Dimension3
+String
+see Dimension1
+* Dimension4 String see Dimension1 *
+Dimension5
+String
+see Dimension1
+* Dimension6 String see Dimension1 *
+Dimension7
+String
+see Dimension1
+* Dimension8 String see Dimension1 *
+Dimension9
+String
+see Dimension1
+* Dimension10 String see Dimension1 *
+Account
+String
+See Dimension1
+* DimensionReq1 int 0 = No restrictions 1 = Mandatory, but no specific Dimension is forced. Any Dimension specified in the Dimension1 field will be used as a suggestion 2 = Mandatory, the dimension in the Dimension1 field is used and cannot
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 8/35
+be changed. 3 = Not allowed
+DimensionReq2
+int
+see DimensionReq1
+DimensionReq3 int see DimensionReq1
+DimensionReq4
+int
+see DimensionReq1
+DimensionReq5 int see DimensionReq1
+DimensionReq6
+int
+see DimensionReq1
+DimensionReq7 int see DimensionReq1
+DimensionReq8
+int
+see DimensionReq1
+DimensionReq9 int see DimensionReq1
+DimensionReq10
+int
+see DimensionReq1
+AccountReq int See DimensionReq1
+AllowedAccounts
+String
+A list of allowed account number ex. 1010, 1020
+AllowedDimension1s String see AllowedAccounts
+AllowedDimension2s
+String
+see AllowedAccounts
+AllowedDimension3s String see AllowedAccounts
+AllowedDimension4s
+String
+see AllowedAccounts
+AllowedDimension5s String see AllowedAccounts
+AllowedDimension6s
+String
+see AllowedAccounts
+AllowedDimension7s String see AllowedAccounts
+AllowedDimension8s
+String
+see AllowedAccounts
+AllowedDimension9s String see AllowedAccounts
+AllowedDimension10s
+String
+see AllowedAccounts
+Currency Name Type Description Mandatory Code String Unique currency code, for example "SEK" yes
+Active
+boolean
+If not included in XML: -New currencies will be marked as active=true. -On pre-existing currencies (updates) this flag will not be updated.
+Description String
+Factor
+Amount
+Rate Amount, precise Buying rate yes
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 9/35
+Supplier Name Type Description Mandatory Active boolean If not included in XML: -New suppliers will be marked as active=true. -On pre-existing suppliers (updates) this flag will not be updated.
+Address
+String
+Address2 String
+Bankgiro
+String
+The format yyyy-xxxx is preferred over yyyyxxxx
+Blocked boolean
+City
+String
+CostAccount String The account number of the suggested cost account
+Country
+String
+Currency String Currency code
+DebtAccount
+String
+If supplied, this account number will be used in definitive registration
+Dimension1 String The dimension1 number of the suggested dimension1
+Dimension2
+String
+see Dimension1
+Dimension3 String see Dimension1
+Dimension4
+String
+see Dimension1
+Dimension5 String see Dimension1
+Dimension6
+String
+see Dimension1
+Dimension7 String see Dimension1
+Dimension8
+String
+see Dimension1
+Dimension9 String see Dimension1
+Dimension10
+String
+see Dimension1
+AutoFlag1 boolean Invoices imported to Rillion One with this supplier will automatically be flagged with Flag1.
+AutoFlag2
+boolean
+See AutoFlag1
+AutoFlag3 boolean See AutoFlag1
+AutoFlag4
+boolean
+See AutoFlag1
+AutoFlag5 boolean See AutoFlag1
+AutoFlag6
+boolean
+See AutoFlag1
+Email String
+Iban
+String
+Bban String
+Name
+String
+yes
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 10/35
+OrganizationNumber String
+DaysUntilPayment
+int
+Phone String
+Plusgiro
+String
+Preferably with dash (-)
+Bankgiro String Preferably with dash (-)
+PrelCostAccount
+String
+If supplied, this account number will be used in preliminary registration
+PrelDebtAccount String If supplied, this account number will be used in preliminary registration
+Reference
+String
+SupplierId String Organization-unique identifier yes
+ZipCode
+String
+Fax String
+Swift
+String
+VatRegistrationNumber String
+ClearingNumber
+String
+LastBookingDate Date EPR date
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 11/35
+Invoice
+Head Name Type Description Mandatory InvoiceId String Unique identifier for the invoice. (NOT visible in Rillion One GUI). This value can be used to build an URL to the invoice image; <server>:<port>/invoice/image?InvoiceUUID=<InvoiceId> yes
+CentsoftInvoiceNumber
+String
+Internal invoice number in Rillion One (this is visible/searchable for users in Rillion One)
+SupplierId String The unique supplier identifier yes
+SupplierName
+String
+Company name of supplier
+InvoiceNumber String As specified by the supplier
+ErpInvoiceNumber
+String
+Voucher number assigned by ERP system
+RegistrationType int 1 = preliminary, 2 = definitive yes
+PurchaseOrderNumber
+String
+TotalAmount Amount Total invoice amount including vat in invoice currency
+VatAmount
+Amount
+Total vat amount in invoice currency
+NetAmount Amount Total amount excluding vat in invoice currency
+TotalAmountNativeCurrency
+Amount
+Total invoice amount including vat in organization currency
+VatAmountNativeCurrency Amount Total vat amount in organization currency
+NetAmountNativeCurrency
+Amount
+Total amount excluding vat in organization currency
+InvoiceType int 1 = credit, 2 = debit yes
+Currency
+String
+Currency code
+yes CurrencyRate Amount, precise Native invoices will have the value 1.000000
+NativeCurrency
+boolean
+True if the invoices currency is the same as the organization default currency
+yes OutgoingVat boolean True if the invoices is marked with outgoing vat yes
+Ocr
+String
+Payment reference, OCR or if empty KID field in Rillion One
+SkipDuplicateControl boolean yes
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 12/35
+Flag1
+String
+Multipurpose flag named by the user (will always be called Flag1 in API). Possible values: “NOT_FLAGGED”, “FLAGGED”, “HAS_BEEN_FLAGGED”.
+yes Flag2 String See Flag1. yes
+Flag3
+String
+See Flag1.
+yes Flag4 String See Flag1. yes
+Flag5
+String
+See Flag1
+yes Flag6 String See Flag1 Yes
+BlockedPayment
+boolean
+True if the invoice is blocked for payment. Must use an ERP system supporting blocking of payment or use an organization setting which activates it to be able to change the value of this field on invoices.
+yes Reference String
+InvoiceDate
+Date
+yes DueDate Date yes
+PreliminaryBookingDate
+Date
+This field will have a value both in prel.reg and def.reg if preliminary registration setting is active.
+DefinitiveBookingDate AccountCodingChangedFromPrelReg Date Boolean This field will have a value in all definitive registrations. If an account coding has changed since preliminary registration
+PostingDate
+Date
+The time this message was sent
+PaymentDate Date
+CreationDate
+Date
+InvoiceLines See specification for invoice lines yes
+Lines Name Type Description Mandatory RowType int 1= debt 2= vat 3 = created by user (normally a cost) yes
+Amount
+Amount
+In organization default currency
+yes AmountInvoiceCurrency Amount In invoice currency yes
+VatAmount
+Amount
+Vat amount in organization default currency. Only applicable if VatPercentage is used
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 13/35
+VatAmountInvoiceCurrency Amount Vat amount in invoice currency. Only applicable if VatPercentage is used
+Text
+String
+User comment on row
+Specification String
+Account
+String
+Dimension number
+yes AccountExternalId String External id
+Dimension1
+String
+Dimension number
+Dimension1ExternalId String External id if provided
+Dimension2
+String
+Dimension number
+Dimension2ExternalId String External id if provided
+Dimension3
+String
+Dimension number
+Dimension3ExternalId String External id if provided
+Dimension4
+String
+Dimension number
+Dimension4ExternalId String External id if provided
+Dimension5
+String
+Dimension number
+Dimension5ExternalId String External id if provided
+Dimension6
+String
+Dimension number
+Dimension6ExternalId String External id if provided
+Dimension7
+String
+Dimension number
+Dimension7ExternalId String External id if provided
+Dimension8
+String
+Dimension number
+Dimension8ExternalId String External id if provided
+Dimension9
+String
+Dimension number
+Dimension9ExternalId String External id if provided
+Dimension10
+String
+Dimension number
+Dimension10ExternalId String External id if provided
+PeriodStartDate
+Date
+yes if account is of accrual type PeriodEndDate Date Not commonly used No, field activated via setting
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 14/35
+PeriodNumberOfPeriods
+int
+yes if account is of accrual type PeriodCostAccount String Dimension number yes if account is of accrual type
+PeriodCostAccount ExternalId
+String
+External id if provided
+PeriodDimension1 String Dimension number
+PeriodDimension1ExternalId
+String
+External id
+PeriodDimension2 String Dimension number
+PeriodDimension2ExternalId
+String
+External id
+PeriodDimension3 String Dimension number
+PeriodDimension3ExternalId
+String
+External id
+PeriodDimension4 String Dimension number
+PeriodDimension4ExternalId
+String
+External id
+PeriodDimension5 String Dimension number
+PeriodDimension5ExternalId
+String
+External id
+PeriodDimension6 String Dimension number
+PeriodDimension6ExternalId
+String
+External id
+PeriodDimension7 String Dimension number
+PeriodDimension7ExternalId
+String
+External id
+PeriodDimension8 String Dimension number
+PeriodDimension8ExternalId
+String
+External id
+PeriodDimension9 String Dimension number
+PeriodDimension9ExternalId
+String
+External id
+PeriodDimension10 String Dimension number
+PeriodDimension10ExternalId
+String
+External id
+PeriodComment String
+CustomTextField1
+String
+Custom text
+CustomTextField2 String Custom text
+CustomTextField3
+String
+Custom text
+CustomTextField4 String Custom text
+CustomTextField5
+String
+Custom text
+CustomTextField6 String Custom text
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 15/35
+InvoiceReceipt Name Type Description Mandatory InvoiceId String Unique identifier for the invoice. yes
+VerificationNumber
+String
+From ERP system
+VerificationSeries String From ERP system
+ErpInvoiceNumber
+String
+Voucher number assigned by ERP
+yes InvoiceStatus int 1 = preliminary registration complete 2 = definitive registration complete 3 = payment complete 4 = Invoice error 5 = preliminary registration started 6 = definitive registration started 7 = deleted 8 = payment failed 9 = order update, when order is final in ERP Yes
+PaymentStatus
+Int
+1 = Unmarked
+2 = Ready to be paid
+3 = Sent to be paid
+4 = Paid
+ErrorDescription String Indicates registration failure. Text to inform the user what went wrong yes if InvoiceStatus = 4
+BookingDate
+Date
+When the transaction was registered in ERP system
+Yes
+Attachment
+The attachment resource is the invoice image. Most often the attachment is a PDF, although TIFF also occurs. Other file types are technically supported, but extremely rare.
+Name Type Description Mandatory Title String The name of the attachment. yes
+Mime
+String
+The mime of the attachment.
+Yes CreationDate Date The date when the attachment first got saved in Rillion One. Yes
+Base64Data
+Text
+Base64 encoded string representing the data of the attachment.
+yes
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 16/35
+Invoice-search
+To search for invoices the consumer POSTs an XML document containing the search parameters. The response is an XML document containing the invoices matching the parameters.
+Invoice-search (the request) Name Type Description Mandatory LastModified Date An invoice is considered to match this parameter if it has been modified (changed/saved) on this date or later. yes
+Status
+String
+The status of the desired invoices. Supported values:
+“DELETED”,
+“DEFINITIVE_REGISTRATION_COMPLETE”,
+“EXPORTED”
+yes PaidStatusFailed boolean Indicates if the result should include invoices that have been marked with payment failed (default is false!)
+Invoices (the response)
+Note that this is not exactly the same as the invoice response received when retrieving invoices from /invoices.
+Queries with the status=”DELETED” will return all invoices that are deleted.
+Queries with the status=”DEFINITIVE_REGISTRATION_COMPLETE” will return both definitive registered and paid invoices.
+Queries with the status=”EXPORTED” will return invoices that have been definitive registered but not paid.
+In the xml- response a <count> is returned with the total number of invoices for the received query. If your query results in a count larger than your limit the offset is used to query the rest of the invoices.
+For example if you do not set the optional invoice-search parameters they default to offset=0 and limit = 100. Your query results in 153 invoices. Since your limit is 100 the xml will only contain 100 invoices. In your next query you therefore add the parameter offset=100 and will receive invoices 101-153.
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 17/35
+Head Name Type Description Mandatory InvoiceId String Unique identifier for the invoice. (NOT visible in Rillion One GUI). This value can be used to build an URL to the invoice image; <server>:<port>/invoice/image?InvoiceUUID=<InvoiceId> yes
+CentsoftInvoiceNumber
+String
+Internal invoice number in Rillion One (this is visible/searchable for users in Rillion One)
+SupplierId String The unique supplier identifier
+SupplierName
+String
+The supplier name
+InvoiceNumber String As specified by the supplier
+ErpInvoiceNumber
+String
+Voucher number assigned by ERP system
+PurchaseOrderNumber String
+TotalAmount
+Amount
+Total invoice amount including vat in invoice currency
+VatAmount Amount Total vat amount in invoice currency
+NetAmount
+Amount
+Total amount excluding vat in invoice currency
+InvoiceType int 1 = credit, 2 = debit
+Currency
+String
+Currency code
+CurrencyRate Amount, precise Native invoices will have the value 1.000000
+Ocr
+String
+Flag1 String Multipurpose flag named by the user (will always be called Flag1 in API). Possible values: “NOT_FLAGGED”, “FLAGGED”, “HAS_BEEN_FLAGGED”. yes
+Flag2
+String
+See Flag1.
+yes Flag3 String See Flag1. yes
+Flag4
+String
+See Flag1.
+yes Flag5 String See Flag1. yes
+Flag6
+String
+See Flag1.
+yes Reference String
+InvoiceDate
+Date
+DueDate Date
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 18/35
+ErpPreliminaryBookingDate
+Date
+When the invoice was preliminary booked.
+ErpDefinitiveBookingDate Date When the invoice was definitive booked.
+ErpPaymentDate
+Date
+When the invoice was payed in ERP.
+CreationDate Date
+VATCodeName
+String
+Name of provided suppliers VAT code
+VATCodeOutgoingAccount String Number of outgoing VAT account from provided suppliers VAT code
+VATCodeOutgoingAccountName
+String
+Name of outgoing VAT account from provided supplier VAT code
+VATCodeIncomingAccount String Number of incoming VAT account from provided suppliers VAT code
+VATCodeIncomingAccountName
+String
+Name of incoming VAT account from provided supplier VAT code
+VATCodeDebitAccount String Number of total debit account from provided suppliers VAT code
+VATCodeDebitAccountName
+String
+Name of total debit account from provided supplier VAT code
+VATCodeCreditAccount String Number of total credit account from provided suppliers VAT code
+VATCodeCreditAccountName
+String
+Name of total credit account from provided supplier VAT code
+SkipApprover Boolean Skip approver (only valid for Pyramid Integration)
+VoucherNumber
+String
+Invoice voucher number
+VoucherSeries String Invoice voucher series
+InvoiceLines
+See specification for invoice lines
+yes
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 19/35
+Lines Name Type Description Mandatory RowType int 3 = cost. We only add cost lines during invoice search. yes
+Amount
+Amount
+yes Text String User comment on row
+Specification
+String
+Account String Dimension number
+Dimension1
+String
+Dimension number
+Dimension2 String Dimension number
+Dimension3
+String
+Dimension number
+Dimension4 String Dimension number
+Dimension5
+String
+Dimension number
+Dimension6 String Dimension number
+Dimension7
+String
+Dimension number
+Dimension8 String Dimension number
+Dimension9
+String
+Dimension number
+Dimension10 String Dimension number
+PeriodStartDate
+Date
+PeriodNumberOfPeriods int
+PeriodCostAccount
+String
+Dimension number
+PeriodDimension1 String Dimension number
+PeriodDimension2
+String
+Dimension number
+PeriodDimension3 String Dimension number
+PeriodDimension4
+String
+Dimension number
+PeriodDimension5 String Dimension number
+PeriodDimension6
+String
+Dimension number
+PeriodDimension7 String Dimension number
+PeriodDimension8
+String
+Dimension number
+PeriodDimension9 String Dimension number
+PeriodDimension10
+String
+Dimension number
+VATCodeOutgoingAccount String Outgoing VAT account taken from VAT code inside Account
+VATCodeOutgoingAccountName
+String
+Outgoing VAT account name taken from VAT code inside Account
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 20/35
+VATCodeOutgoingAccountExternalId String Outgoing VAT account external id taken from VAT code inside Account
+VATCodeIncomingAccount
+String
+Incoming VAT account taken from VAT code inside Account
+VATCodeIncomingAccountName String Incoming VAT account name taken from VAT code inside Account
+VATCodeIncomingAccountExternalId
+String
+Incoming VAT account external id taken from VAT code inside Account
+VATCodeDebitAccount String Total debit account taken from VAT code inside Account
+VATCodeDebitAccountName
+String
+Total debit account name taken from VAT code inside Account
+VATCodeDebitAccountExternalId Total debit account external id taken from VAT code inside Account
+VATCodeCreditAccount
+String
+Total credit account taken from VAT code inside Account
+VATCodeCreditAccountName String Total credit account name taken from VAT code inside Account
+VATCodeCreditAccountExternalId
+String
+Total credit account external id taken from VAT code inside Account
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 21/35
+InvoiceLineLink
+This resource is used to update the account coding of specific invoices.
+InvoiceLineLink Name Type Description Mandatory InvoiceId String Unique identifier for the invoice. (NOT visible in Rillion One GUI). yes
+InvoiceLines
+yes
+InvoiceLineLink - Lines Name Type Description Mandatory Approver String Matches a user login in Rillion One. If no match is found this field is left empty.
+Amount
+Amount
+In organization default currency
+yes Text String User comment on row
+Specification
+String
+Account String Dimension number yes
+Dimension1
+String
+Dimension number
+Dimension2 String Dimension number
+Dimension3
+String
+Dimension number
+Dimension4 String Dimension number
+Dimension5
+String
+Dimension number
+Dimension6 String Dimension number
+Dimension7
+String
+Dimension number
+Dimension8 String Dimension number
+Dimension9
+String
+Dimension number
+Dimension10 String Dimension number
+PeriodStartDate
+Date
+yes if account is of accrual type PeriodNumberOfPeriods int yes if account is of accrual type
+PeriodCostAccount
+String
+Dimension number
+yes if account is of accrual type PeriodDimension1 String Dimension number
+PeriodDimension2
+String
+Dimension number
+PeriodDimension3 String Dimension number
+PeriodDimension4
+String
+Dimension number
+PeriodDimension5 String Dimension number
+PeriodDimension6
+String
+Dimension number
+PeriodDimension7 String Dimension number
+PeriodDimension8
+String
+Dimension number
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 22/35
+PeriodDimension9 String Dimension number
+PeriodDimension10
+String
+Dimension number
+PeriodComment String
+InvoicesToAttend
+This resource is used to get number of invoices that one or more users must approve or after control.
+Http method: POST
+Request url: RillionOneServer:7070/api/v3/reports/invoicesToAttend
+Request headers: Content-Type: text/xml;charset=UTF-8
+InvoicesToAttend Name Type Description Mandatory User String User login name, if not provided all users available will be included. No
+Organization
+String
+Organization number, if not provided all organizations available will be included
+No
+Users Name Type Description Mandatory Active Boolean Active status of the user. Inactive users can’t log in to Rillion One Invoice yes
+Examples
+Exporting dimensions to Rillion One
+Http method: PUT
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/dimension2s
+Request headers: Content-Type: text/xml;charset=UTF-8
+Request body: <?xml version="1.0" encoding="UTF-8"?> <Dimensions> <Dimension>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 23/35
+<Number>100</Number> <Name>SYD</Name> <Description>Anläggning syd</Description> <Active>1</Active> <Dimension1>80</Dimension1> <DimensionReq1>2</Dimension1Req> </Dimension> <Dimension> <Number>200</Number> <Name>Nord</Name> <Description>Anläggning nord</Description> <Active>1</Active> <AllowedDimension1s>10,20,30,40</AllowedDimension1s> </Dimension> </Dimensions>
+Exporting currencies to Rillion One
+Http method: PUT
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/currencies
+Request headers: Content-Type: text/xml;charset=UTF-8
+Request body: <?xml version="1.0" encoding="UTF-8"?> <Currencies> <Currency> <Code>SEK</Code> <Active>1</Active> <Description>Svenska kronor</Description> <Factor /> <Rate>1.0000</Rate> </Currency> <Currency> <Code>DKK</Code> <Active>1</Active> <Description>Danksa kronor</Description> <Factor /> <Rate>1.2100</Rate> </Currency> </Currencies>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 24/35
+Exporting suppliers to Rillion One
+Http method: PUT
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/suppliers
+Request headers: Content-Type: text/xml;charset=UTF-8
+Request body: <?xml version="1.0" encoding="UTF-8"?> <Suppliers> <Supplier> <Active>1</Active> <Address>Fältspatvägen 10</Address> <Bankgiro>5889-3017</Bankgiro> <Blocked>0</Blocked> <City>Stockholm</City> <Country>Sverige</Country> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate > <DebtAccount>2440</DebtAccount> <Name>Daloc trädörrar</Name> <OrganizationNumber>556682-8543</OrganizationNumber> <DaysUntilPayment>30</DaysUntilPayment> <Plusgiro>4864603-8</Plusgiro> <PrelCostAccount>4000</PrelCostAccount> <PrelDebtAccount>2441</PrelDebtAccount> <SupplierId>0860</SupplierId> </Supplier> </Suppliers>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 25/35
+Importing invoices from Rillion One
+Http method: GET
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/invoices
+Paramters: omitCdata true/false
+regType prel/def
+Request headers: Content-Type: text/xml;charset=UTF-8
+Preliminary registration
+Rillion One supports both preliminary registration and definitive registration. If preliminary registration is active in an organization, then all invoices within that organization will be preliminary registered.
+Example invoice in Rillion One:
+And its accounting lines:
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 26/35
+This results in the following XML: <?xml version="1.0" encoding="UTF-8"?> <Invoices> <Invoice> <InvoiceId>4028828346000797014603f039d7001b</InvoiceId> <CentsoftInvoiceNumber>16</CentsoftInvoiceNumber> <InvoiceNumber>FK200364</InvoiceNumber> <SupplierId>4159204</SupplierId> <InvoiceType>2</InvoiceType> <RegistrationType>1</RegistrationType> <TotalAmount>2750.63</TotalAmount> <VatAmount>550.13</VatAmount> <NetAmount>2200.00</NetAmount> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate> <SkipDuplicateControl>0</SkipDuplicateControl> <InvoiceDate>2014-05-16</InvoiceDate> <DueDate>2014-06-15</DueDate> <PreliminaryBookingDate>2014-05-16</PreliminaryBookingDate> <PostingDate>2014-05-16</PostingDate> <CreationDate>2014-05-16</CreationDate> <InvoiceLines> <InvoiceLine> <RowType>1</RowType> <Amount>-2750.63</Amount> <Account>2440</Account> </InvoiceLine> <InvoiceLine> <RowType>2</RowType> <Amount>550.13</Amount> <Account>2640</Account> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>0.50</Amount> <Account>3740</Account> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>2200.00</Amount> <Account>4999</Account> </InvoiceLine> </InvoiceLines> </Invoice> </Invoices>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 27/35
+The cost is represented by the invoice line with account 4999. Depending on the settings within the organization, this line can be replaced with the accounting lines in Rillion One: <InvoiceLine> <RowType>3</RowType> <Amount>1000.00</Amount> <Account>5010</Account> <Dimension1>100</Dimension1> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>1200.00</Amount> <Account>5040</Account> <Dimension1>200</Dimension1> </InvoiceLine>
+Definitive registration
+The definitive registration contains only the accounting lines if the invoice has been preliminary registered. In this example, the accounting lines have been changed during invoice approval in Rillion One:
+The XML response: <?xml version="1.0" encoding="UTF-8"?> <Invoices> <Invoice> <InvoiceId>4028828346000797014603f039d7001b</InvoiceId> <CentsoftInvoiceNumber>16</CentsoftInvoiceNumber> <ErpInvoiceNumber>600501</ErpInvoiceNumber> <InvoiceNumber>FK200364</InvoiceNumber> <SupplierId>4159204</SupplierId> <InvoiceType>2</InvoiceType> <RegistrationType>2</RegistrationType> <TotalAmount>2750.63</TotalAmount> <VatAmount>550.13</VatAmount> <NetAmount>2200.00</NetAmount> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate> <SkipDuplicateControl>0</SkipDuplicateControl> <InvoiceDate>2014-05-16</InvoiceDate> <DueDate>2014-06-15</DueDate> <PreliminaryBookingDate>2014-05-16</PreliminaryBookingDate> <DefinitiveBookingDate>2014-05-20</DefinitiveBookingDate> <AccountCodingChangedFromPrelReg>0</AccountCodingChangedFromPrelReg> <PostingDate>2014-05-20</PostingDate> <CreationDate>2014-05-16</CreationDate> <InvoiceLines> <InvoiceLine> <RowType>3</RowType> <Amount>1000.00</Amount> <Account>5010</Account> <Dimension1>100</Dimension1>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 28/35
+</InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>600.00</Amount> <Account>5040</Account> <Dimension1>200</Dimension1> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>600.00</Amount> <Account>5080</Account> </InvoiceLine> </InvoiceLines> </Invoice> </Invoices>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 29/35
+If the invoice had not been preliminary registered, the response would look like this: <?xml version="1.0" encoding="UTF-8"?> <Invoices> <Invoice> <InvoiceId>4028828346000797014603f039d7001b</InvoiceId> <CentsoftInvoiceNumber>16</CentsoftInvoiceNumber> <InvoiceNumber>FK200364</InvoiceNumber> <SupplierId>4159204</SupplierId> <InvoiceType>2</InvoiceType> <RegistrationType>2</RegistrationType> <TotalAmount>2750.63</TotalAmount> <VatAmount>550.13</VatAmount> <NetAmount>2200.00</NetAmount> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate> <SkipDuplicateControl>0</SkipDuplicateControl> <InvoiceDate>2014-05-16</InvoiceDate> <DueDate>2014-06-15</DueDate> <PreliminaryBookingDate>2014-05-16</PreliminaryBookingDate> <DefinitiveBookingDate>2014-05-20</DefinitiveBookingDate> <AccountCodingChangedFromPrelReg>0</AccountCodingChangedFromPrelReg> <PostingDate>2014-05-20</PostingDate> <CreationDate>2014-05-16</CreationDate> <InvoiceLines> <InvoiceLine> <RowType>1</RowType> <Amount>-2750.63</Amount> <Account>2440</Account> </InvoiceLine> <InvoiceLine> <RowType>2</RowType> <Amount>550.13</Amount> <Account>2640</Account> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>0.50</Amount> <Account>3740</Account> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>1000.00</Amount> <Account>5010</Account> <Dimension1>100</Dimension1> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>600.00</Amount> <Account>5040</Account> <Dimension1>200</Dimension1> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>600.00</Amount> <Account>5080</Account> </InvoiceLine> </InvoiceLines> </Invoice> </Invoices>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 30/35
+Outgoing vat (omvänd byggmoms)
+Response for a preliminary registration with outgoing vat: <?xml version="1.0" encoding="UTF-8"?> <Invoices> <Invoice> <InvoiceId>40288283460007970146042242320051</InvoiceId> <CentsoftInvoiceNumber>17</CentsoftInvoiceNumber> <InvoiceNumber>FK200365</InvoiceNumber> <SupplierId>4159204</SupplierId> <InvoiceType>2</InvoiceType> <RegistrationType>2</RegistrationType> <TotalAmount>8430.00</TotalAmount> <VatAmount>2107.50</VatAmount> <NetAmount>8430.00</NetAmount> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate> <SkipDuplicateControl>0</SkipDuplicateControl> <InvoiceDate>2014-05-16</InvoiceDate> <DueDate>2014-06-15</DueDate> <PreliminaryBookingDate>2014-05-16</PreliminaryBookingDate> <DefinitiveBookingDate>2014-05-20</DefinitiveBookingDate> <AccountCodingChangedFromPrelReg>0</AccountCodingChangedFromPrelReg> <PostingDate>2014-05-20</PostingDate> <CreationDate>2014-05-16</CreationDate> <InvoiceLines> <InvoiceLine> <RowType>1</RowType> <Amount>-8430.00</Amount> <Account>2440</Account> </InvoiceLine> <InvoiceLine> <RowType>2</RowType> <Amount>2107.50</Amount> <Account>2640</Account> </InvoiceLine> <InvoiceLine> <RowType>2</RowType> <Amount>-2107.50</Amount> <Account>2617</Account> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>8430.00</Amount> <Account>5040</Account> </InvoiceLine> </InvoiceLines> </Invoice> </Invoices>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 31/35
+Accrual
+Response for a definitive registration with accrual: <?xml version="1.0" encoding="UTF-8"?> <Invoices> <Invoice> <InvoiceId>40288283460007970146042cf47b005d</InvoiceId> <CentsoftInvoiceNumber>18</CentsoftInvoiceNumber> <InvoiceNumber>FK60325</InvoiceNumber> <SupplierId>4159204</SupplierId> <InvoiceType>2</InvoiceType> <RegistrationType>2</RegistrationType> <TotalAmount>96352.00</TotalAmount> <VatAmount>19270.40</VatAmount> <NetAmount>77081.60</NetAmount> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate> <SkipDuplicateControl>0</SkipDuplicateControl> <InvoiceDate>2014-05-16</InvoiceDate> <DueDate>2014-06-15</DueDate> <PreliminaryBookingDate>2014-05-16</PreliminaryBookingDate> <DefinitiveBookingDate>2014-05-20</DefinitiveBookingDate> <AccountCodingChangedFromPrelReg>0</AccountCodingChangedFromPrelReg> <PostingDate>2014-05-20</PostingDate> <CreationDate>2014-05-16</CreationDate> <InvoiceLines> <InvoiceLine> <RowType>1</RowType> <Amount>-96352.00</Amount> <Account>2440</Account> </InvoiceLine> <InvoiceLine> <RowType>2</RowType> <Amount>19270.40</Amount> <Account>2640</Account> </InvoiceLine> <InvoiceLine> <RowType>3</RowType> <Amount>77081.60</Amount> <Account>1710</Account> <PeriodStartDate>2014-06-01</PeriodStartDate> <PeriodNumberOfPeriods>4</PeriodNumberOfPeriods> <PeriodCostAccount>5040</PeriodCostAccount> <PeriodDimension1>200</PeriodDimension1> </InvoiceLine> </InvoiceLines> </Invoice> </Invoices>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 32/35
+Sending invoice receipts to Rillion One
+Http method: PUT
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/invoiceReceipts
+Request headers: Content-Type: text/xml;charset=UTF-8
+Request body: <?xml version="1.0" encoding="UTF-8"?> <InvoiceReceipts> <InvoiceReceipt> <InvoiceId>402890e73fadb2320140109594a92e20</InvoiceId> <ErpInvoiceNumber>50037</ErpInvoiceNumber> <InvoiceStatus>2</InvoiceStatus> <BookingDate>2014-05-15</BookingDate> </InvoiceReceipt> <InvoiceReceipt> <InvoiceId>402890e73fadb232014010957c1f2e07</InvoiceId> <ErpInvoiceNumber>50038</ErpInvoiceNumber> <InvoiceStatus>4</InvoiceStatus> <ErrorDescription>Duplicate invoice!</ErrorDescription> </InvoiceReceipt> </InvoiceReceipts>
+Importing invoice attachments from Rillion One
+Http method: GET
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/invoices/{invoiceId}/attachment
+Request headers: Content-Type: text/xml;charset=UTF-8
+Paramters: omitCdata true/false
+Response body: <?xml version="1.0" encoding="UTF-8"?> <Attachment> <Title>Att20141002.pdf</Title> <Mime>application/pdf</Mime> <CreationDate>2014-10-02</CreationDate> <Base64Data>JVBERi0xLjUNCiW1tbW1DQoxIDAgb2JqDQo8PC9UeXBlL0Nhd(…)</Base64Data> </Attachment>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 33/35
+Searching for invoices
+Http method: POST
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/invoice-searches
+Request headers: Content-Type: text/xml;charset=UTF-8
+Parameters: omitCdata true/false offset 0 - ∞ limit 0 - 100
+Request body: <?xml version="1.0" encoding="UTF-8"?> <InvoiceSearch> <LastModified>2015-06-09</LastModified> <Status>DELETED</Status> </InvoiceSearch>
+Response: <?xml version="1.0" encoding="UTF-8"?> <SearchResult> <Invoices> <Invoice> <InvoiceId>40288283460007970146042cf47b005d</InvoiceId> <CentsoftInvoiceNumber>18</CentsoftInvoiceNumber> <SupplierId>4159204</SupplierId> <InvoiceNumber>FK60325</InvoiceNumber> <TotalAmount>500.00</TotalAmount> <VatAmount>100.00</VatAmount> <NetAmount>400.00</NetAmount> <InvoiceType>2</InvoiceType> <Currency>SEK</Currency> <CurrencyRate>1.0000</CurrencyRate> <Flag1>NOT_FLAGGED</Flag1> <Flag2>NOT_FLAGGED</Flag2> <Flag3>NOT_FLAGGED</Flag3> <Flag4>NOT_FLAGGED</Flag4> <InvoiceDate>2014-05-16</InvoiceDate> <DueDate>2014-06-15</DueDate> <CreationDate>2014-05-16</CreationDate> <InvoiceLines> <InvoiceLine> <RowType>3</RowType> <Amount>400.00</Amount> <Account>2440</Account> </InvoiceLine> </InvoiceLines> </Invoice> </Invoices> <offset>0</offset> <limit>100</limit> <count>340</count> </SearchResult>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 34/35
+InvoiceLineLink: Post account code updates
+Http method: POST
+Request url: RillionOneServer:7070/api/v3/organizations/{orgId}/invoiceLineLink
+Request headers: Content-Type: text/xml;charset=UTF-8
+Paramters: omitCdata true/false
+Request body: <?xml version="1.0" encoding="UTF-8"?> <InvoiceLineLinks> <InvoiceLineLink> <InvoiceId>4028811158e333740158e33b5d14001e</InvoiceId> <InvoiceLines> <InvoiceLine> <Amount>25.00</Amount> <Account>4010</Account> <Dimension1>111</Dimension1> </InvoiceLine> <InvoiceLine> <Amount>75.00</Amount> <Account>5010</Account> <Dimension1>111</Dimension1> <Dimension2>444</Dimension2> <Approver>Charles</Approver> <Specification>spectest</Specification> <Text>txttxt</Text> </InvoiceLine> </InvoiceLines> </InvoiceLineLink> <InvoiceLineLink> <InvoiceId>4028811158e333740158e337923e0004</InvoiceId> <InvoiceLines> <InvoiceLine> <Amount>250.00</Amount> <Account>5010</Account> <Dimension1>STO</Dimension1> </InvoiceLine> <InvoiceLine> <Amount>750.00</Amount> <Account>2641</Account> <Dimension1>333</Dimension1> <Dimension2>555</Dimension2> <Approver>Kalle</Approver> <Specification>spectest</Specification> <Text>txttxt</Text> </InvoiceLine> </InvoiceLines> </InvoiceLineLink> </InvoiceLineLinks>
+Rillion One API
+InfoSec Classification Level: Confidential 2022-04-26
+rillion.com Page 35/35
+InvoicesToAttend
+Http method: POST
+Request url: RillionOneServer:7070/api/v3/reports/invoicesToAttend
+Request headers: Content-Type: text/xml;charset=UTF-8
+Parameters: omitCdata true/false
+Request body: <?xml version="1.0" encoding="UTF-8"?> <InvoicesToAttend> <User>TestUser</User> <Organization>TESTBOLAGET</Organization> </InvoicesToAttend>
+Response: <?xml version="1.0" encoding="UTF-8"?> <InvoicesToAttend> <Users> <User> <Name>TestUser</Name> <ToApprove>5</ToApprove> <ToApproveAsDelegate>0</ToApproveAsDelegate> <ToAfterControl>0</ToAfterControl> <ToAfterControlAsDelegate>2</ToAfterControlAsDelegate> </User> <User> … </User> </Users> </InvoicesToAttend>
+Users
+Http method: PUT
+Request url: RillionOneServer:7070/api/v3/users/olle
+Request headers: Content-Type: text/xml;charset=UTF-8
+Parameters: omitCdata true/false
+Request body: <?xml version="1.0" encoding="UTF-8"?> <User> <Active>true</Active> </User>
